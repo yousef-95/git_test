@@ -1879,3 +1879,369 @@ $$P(\text{accident on } d_1, d_2, d_3, \dots) = \frac{d_1 + d_2 + d_3 + \dots}{2
 |**Mean, continuous**|$E(X)=\int_{-\infty}^{\infty}x f(x)\,dx$|
 |**Variance**|$\sigma^2=E(X^2)-[E(X)]^2$|
 |**Standard deviation**|$\sigma=\sqrt{\sigma^2}$|
+
+
+
+
+# Tutorial 07 — Binomial Distribution Step-by-Step
+
+## Key formulas
+
+If
+
+  
+
+$$X \sim B(n, p),$$
+
+then
+
+  
+
+$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \quad k = 0, 1, \dots, n$$
+
+and
+
+  
+
+$$E(X) = np, \qquad \operatorname{Var}(X) = np(1 - p).$$
+
+In R:
+
+  
+
+- Exact probability:
+    
+      
+    
+    $$P(X = k) = \texttt{dbinom(k, n, p)}$$
+    
+- Cumulative probability:
+    
+      
+    
+    $$P(X \le k) = \texttt{pbinom(k, n, p)}$$
+    
+
+# Exercise 1
+
+> A taste test showed that 90% of customers enjoy the new beverage. Seven participants are randomly selected.
+> 
+>   
+
+So:
+
+  
+
+$$p = 0.9, \qquad 1 - p = 0.1, \qquad n = 7.$$
+
+## 1. Define the random variable $X$ and its distribution
+
+Let
+
+  
+
+$$X = \text{number of the 7 participants who enjoy the flavor}.$$
+
+Then
+
+  
+
+$$\boxed{X \sim B(n = 7,\; p = 0.9)}$$
+
+and the possible values are
+
+  
+
+$$\boxed{x = 0, 1, 2, 3, 4, 5, 6, 7.}$$
+
+The assumptions are:
+
+  
+
+- Each participant is independent.
+    
+      
+    
+- Each has the same probability $0.9$ of enjoying the flavor.
+    
+      
+    
+
+## 2. Expected value and variance
+
+### Mean
+
+$$E(X) = np = 7(0.9) = 6.3$$
+
+$$\boxed{E(X) = 6.3}$$
+
+### Variance
+
+$$\operatorname{Var}(X) = np(1 - p) = 7(0.9)(0.1) = 0.63$$
+
+$$\boxed{\operatorname{Var}(X) = 0.63}$$
+
+So on average, about $6.3$ out of $7$ participants like the flavor.
+
+  
+
+## 3. Probabilities
+
+First, compute the individual binomial probabilities:
+
+  
+
+$$P(X = k) = \binom{7}{k} (0.9)^k (0.1)^{7 - k}.$$
+
+|**k**|**P(X=k)**|
+|---|---|
+|0|$0.0000001$|
+|1|$0.0000063$|
+|2|$0.0001701$|
+|3|$0.0025515$|
+|4|$0.0229635$|
+|5|$0.1240029$|
+|6|$0.3720087$|
+|7|$0.4782969$|
+
+Check:
+
+  
+
+$$\sum_{k=0}^7 P(X = k) = 1.$$
+
+### a. All of them
+
+“All of them” means $X = 7$.
+
+  
+
+$$P(X = 7) = \binom{7}{7}(0.9)^7(0.1)^0 = 0.4782969$$
+
+$$\boxed{P(X = 7) \approx 0.4783}$$
+
+R command:
+
+  
+
+R
+
+```
+dbinom(7, 7, 0.9)
+```
+
+### b. None of them
+
+“None” means $X = 0$.
+
+  
+
+$$P(X = 0) = \binom{7}{0}(0.9)^0(0.1)^7 = 0.0000001$$
+
+$$\boxed{P(X = 0) = 0.0000001}$$
+
+R command:
+
+  
+
+R
+
+```
+dbinom(0, 7, 0.9)
+```
+
+# Page 2 probabilities
+
+## a. At most 4
+
+“At most 4” means $X \le 4$.
+
+  
+
+$$P(X \le 4) = P(X = 0) + P(X = 1) + P(X = 2) + P(X = 3) + P(X = 4)$$
+
+$$P(X \le 4) = 0.0256915$$
+
+$$\boxed{P(X \le 4) \approx 0.0257}$$
+
+R command:
+
+  
+
+R
+
+```
+pbinom(4, 7, 0.9)
+```
+
+## b. More than 4
+
+“More than 4” means $X > 4$ (or $X \ge 5$).
+
+  
+
+$$P(X > 4) = 1 - P(X \le 4)$$
+
+$$P(X > 4) = 1 - 0.0256915 = 0.9743085$$
+
+$$\boxed{P(X > 4) \approx 0.9743}$$
+
+R command:
+
+  
+
+R
+
+```
+1 - pbinom(4, 7, 0.9)
+```
+
+## c. Less than 4
+
+“Less than 4” means $X < 4$, which is the same as $X \le 3$.
+
+  
+
+$$P(X < 4) = P(X \le 3) = 0.002728$$
+
+$$\boxed{P(X < 4) \approx 0.0027}$$
+
+R command:
+
+  
+
+R
+
+```
+pbinom(3, 7, 0.9)
+```
+
+## d. At least 4
+
+“At least 4” means $X \ge 4$.
+
+  
+
+$$P(X \ge 4) = 1 - P(X \le 3)$$
+
+$$P(X \ge 4) = 1 - 0.002728 = 0.997272$$
+
+$$\boxed{P(X \ge 4) \approx 0.9973}$$
+
+R command:
+
+  
+
+R
+
+```
+1 - pbinom(3, 7, 0.9)
+```
+
+## e. Between 3 and 6 exclusive
+
+“Exclusive” means do **not** include 3 and 6, so $3 < X < 6$.
+
+  
+
+Therefore, $X = 4$ or $X = 5$.
+
+  
+
+$$P(3 < X < 6) = P(X = 4) + P(X = 5)$$
+
+$$= 0.0229635 + 0.1240029 = 0.1469664$$
+
+$$\boxed{P(3 < X < 6) \approx 0.1470}$$
+
+R command:
+
+  
+
+R
+
+```
+pbinom(5, 7, 0.9) - pbinom(3, 7, 0.9)
+```
+
+or
+
+  
+
+R
+
+```
+sum(dbinom(4:5, 7, 0.9))
+```
+
+## f. Between 3 and 6 inclusive
+
+“Inclusive” means include both 3 and 6, so $3 \le X \le 6$.
+
+  
+
+Therefore, $X = 3, 4, 5, 6$.
+
+  
+
+$$P(3 \le X \le 6) = P(X = 3) + P(X = 4) + P(X = 5) + P(X = 6)$$
+
+$$= 0.0025515 + 0.0229635 + 0.1240029 + 0.3720087$$
+
+$$= 0.5215266$$
+
+$$\boxed{P(3 \le X \le 6) \approx 0.5215}$$
+
+R command:
+
+  
+
+R
+
+```
+pbinom(6, 7, 0.9) - pbinom(2, 7, 0.9)
+```
+
+or
+
+R
+
+```
+sum(dbinom(3:6, 7, 0.9))
+```
+
+# Final answers summary
+
+$$\boxed{X \sim B(7, 0.9), \quad x = 0, 1, \dots, 7}$$
+
+$$\boxed{E(X) = 6.3}$$
+
+$$\boxed{\operatorname{Var}(X) = 0.63}$$
+
+$$\boxed{P(X = 7) \approx 0.4783}$$
+
+$$\boxed{P(X = 0) = 0.0000001}$$
+
+$$\boxed{P(X \le 4) \approx 0.0257}$$
+
+$$\boxed{P(X > 4) \approx 0.9743}$$
+
+$$\boxed{P(X < 4) \approx 0.0027}$$
+
+$$\boxed{P(X \ge 4) \approx 0.9973}$$
+
+$$\boxed{P(3 < X < 6) \approx 0.1470}$$
+
+$$\boxed{P(3 \le X \le 6) \approx 0.5215}$$
+
+## Important wording to remember
+
+|**Phrase**|**Meaning**|
+|---|---|
+|at most 4|$X \le 4$|
+|less than 4|$X < 4$, i.e. $X \le 3$|
+|more than 4|$X > 4$, i.e. $X \ge 5$|
+|at least 4|$X \ge 4$|
+|between 3 and 6 exclusive|$3 < X < 6$, so $X = 4, 5$|
+|between 3 and 6 inclusive|$3 \le X \le 6$, so $X = 3, 4, 5, 6$|
+
